@@ -60,8 +60,10 @@ export default function Welcome({ navigation }) {
             {/* Logo */}
             <View style={styles.logoContainer}>
                 <Text style={styles.logoJ}>J</Text>
-                <Text style={styles.logoSup}>2</Text>
-                <Text style={styles.logoIm}>im</Text>
+                <View style={styles.logoRight}>
+                    <Text style={styles.logoSup}>2</Text>
+                    <Text style={styles.logoIm}>im</Text>
+                </View>
             </View>
             <Text style={styles.logoTagline}>Quiz & Jeux</Text>
 
@@ -197,27 +199,32 @@ const styles = StyleSheet.create({
     },
     logoContainer: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'flex-end',
         justifyContent: 'center',
         marginBottom: 4,
     },
     logoJ: {
         fontSize: 64,
-        fontWeight: 'bold',
+        fontWeight: '900',
         color: '#4A7CC7',
-        lineHeight: 72,
+        lineHeight: 70,
+    },
+    logoRight: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
     },
     logoSup: {
-        fontSize: 24,
+        fontSize: 20,
         fontWeight: 'bold',
         color: '#7BC87A',
-        marginTop: 6,
+        marginTop: 4,
+        marginLeft: 1,
     },
     logoIm: {
         fontSize: 64,
-        fontWeight: 'bold',
+        fontWeight: '900',
         color: '#7BC87A',
-        lineHeight: 72,
+        lineHeight: 70,
     },
     logoTagline: {
         textAlign: 'center',

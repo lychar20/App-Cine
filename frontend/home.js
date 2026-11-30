@@ -55,8 +55,10 @@ export default function Home({ navigation }) {
             {/* Logo J²im */}
             <View style={styles.logoContainer}>
                 <Text style={styles.logoJ}>J</Text>
-                <Text style={styles.logoSup}>2</Text>
-                <Text style={styles.logoIm}>im</Text>
+                <View style={styles.logoRight}>
+                    <Text style={styles.logoSup}>2</Text>
+                    <Text style={styles.logoIm}>im</Text>
+                </View>
             </View>
 
             <Text style={styles.subtitle}>Quiz & Jeux</Text>
@@ -111,27 +113,32 @@ const styles = StyleSheet.create({
     },
     logoContainer: {
         flexDirection: 'row',
-        alignItems: 'flex-start',
+        alignItems: 'flex-end',
         justifyContent: 'center',
         marginBottom: 8,
     },
     logoJ: {
-        fontSize: 72,
-        fontWeight: 'bold',
+        fontSize: 80,
+        fontWeight: '900',
         color: '#4A7CC7',
-        lineHeight: 80,
+        lineHeight: 86,
+    },
+    logoRight: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
     },
     logoSup: {
-        fontSize: 28,
+        fontSize: 22,
         fontWeight: 'bold',
         color: '#7BC87A',
-        marginTop: 8,
+        marginTop: 4,
+        marginLeft: 1,
     },
     logoIm: {
-        fontSize: 72,
-        fontWeight: 'bold',
+        fontSize: 80,
+        fontWeight: '900',
         color: '#7BC87A',
-        lineHeight: 80,
+        lineHeight: 86,
     },
     subtitle: {
         textAlign: 'center',

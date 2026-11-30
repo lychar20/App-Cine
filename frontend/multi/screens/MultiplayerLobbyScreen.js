@@ -1,17 +1,13 @@
-import { View, StyleSheet, Text } from 'react-native'
-import React,  { useEffect, useState } from 'react'
+import { View, StyleSheet, Text, FlatList } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { TouchableOpacity } from "react-native-gesture-handler";
-import {colorList} from '../constants/colors';
+import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../../config.js';
 
-
-
 export default function MultiplayerLobbyScreen({ navigation }) {
-
   const [activeRooms, setActiveRooms] = useState([]);
-  const [categoryId, setCategoryId] = useState(null);
   const [userEntity, setUserEntity] = useState('default');
 
   useEffect(() => {
@@ -26,137 +22,179 @@ export default function MultiplayerLobbyScreen({ navigation }) {
     fetchUserEntity();
   }, []);
 
-  /* requete axios */
-
   useEffect(() => {
     const fetchActiveRooms = async () => {
-        try {
-            const response = await axios.get(`${API_URL}/api/auth/active/`);
-            setActiveRooms(response.data.rooms || []);
-        } catch (error) {
-            console.error("Erreur lors de la récupération des salles actives:", error);
-        }
+      try {
+        const response = await axios.get(`${API_URL}/api/auth/active/`);
+        setActiveRooms(response.data.rooms || []);
+      } catch (error) {
+        console.error("Erreur lors de la récupération des salles actives:", error);
+      }
     };
-
-    fetchActiveRooms(); // premier chargement immédiat
-    const interval = setInterval(fetchActiveRooms, 3000); // rafraîchissement toutes les 3 secondes
-
-    return () => clearInterval(interval); // nettoyage à la sortie de l'écran
-}, []);
-
- 
+    fetchActiveRooms();
+    const interval = setInterval(fetchActiveRooms, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <View style={styles.container}>
-        <View style={styles.joinGameRow}>
-              <View style={styles.flexOne}>
-                <Text style={styles.activeRoomsTitle}>Rejoindre une partie</Text>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.navigate('Welcome')} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={24} color="#222" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Parties en cours</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      {/* Bouton créer une partie */}
+      <View style={styles.createSection}>
+        <TouchableOpacity
+          style={styles.createButton}
+          onPress={() => navigation.navigate('CreateGameScreen')}
+        >
+          <Ionicons name="add-circle-outline" size={22} color="#fff" style={{ marginRight: 8 }} />
+          <Text style={styles.createButtonText}>Créer une partie</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Liste des salles */}
+      <Text style={styles.sectionTitle}>Rejoindre une partie</Text>
+
+      {activeRooms.length > 0 ? (
+        <FlatList
+          data={activeRooms}
+          keyExtractor={item => item._id}
+          contentContainerStyle={{ paddingHorizontal: 20 }}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.roomCard}
+              onPress={() => navigation.navigate('PlayOn', {
+                roomId: item._id,
+                categoryId: item.categoryId,
+                host: item.host,
+                entity: userEntity,
+              })}
+            >
+              <View style={styles.roomCardLeft}>
+                <Ionicons name="game-controller-outline" size={24} color="#27AE60" />
               </View>
-              <View style={styles.flexOne}>
-                <TouchableOpacity style={styles.createNewButton} 
-                /* onPress=  {() => navigation.navigate('AssezCRelou') }  */ onPress=  {() => navigation.navigate('CreateGameScreen') }    >
-                          <Text style={styles.touchableText} >Créer une partie</Text>
-                  </TouchableOpacity>
+              <View style={styles.roomCardBody}>
+                <Text style={styles.roomCategory}>{item.category}</Text>
+                <Text style={styles.roomHost}>Créée par {item.userName}</Text>
               </View>
+              <Ionicons name="chevron-forward" size={20} color="#ccc" />
+            </TouchableOpacity>
+          )}
+        />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Ionicons name="game-controller-outline" size={60} color="#ddd" />
+          <Text style={styles.noRoomsText}>Aucune partie disponible.</Text>
+          <Text style={styles.noRoomsSubtext}>Créez la première partie !</Text>
         </View>
-
-
-                   {/* Affichage des salles actives ici */}
-                   {activeRooms.length > 0 ? (
-                       activeRooms.map(room => (
-                    <TouchableOpacity
-                        key={room._id}
-                        style={styles.roomButton}
-                        onPress={() => {
-                          // Récupérer categoryId de la salle sur laquelle l'utilisateur clique
-                          const selectedCategoryId = room.categoryId; // Assurez-vous que cela correspond à votre structure de données
-                          navigation.navigate('PlayOn', { roomId: room._id, categoryId: selectedCategoryId, host: room.host, entity: userEntity });
-                      }} // Naviguer vers l'écran de jeu
-                    >
-                        <Text style={styles.roomText}>{room.category} - Créée par {room.userName}</Text>
-                    </TouchableOpacity>
-                ))
-            ) : (
-                <Text style={styles.noRoomsText}>Aucune partie disponible.</Text>
-            )}
-
-    
-
-        <TouchableOpacity style={styles.backeButton} onPress=  {() => navigation.navigate('Welcome') }    >
-                      <Text style={styles.touchableText} >Menu principal</Text>
-              </TouchableOpacity>
-
-  </View>
-  )
-
+      )}
+    </View>
+  );
 }
-
 
 const styles = StyleSheet.create({
   container: {
-      flex: 1,
-      justifyContent: 'flex-start',
-      paddingBottom: 20,
-      borderColor: 'cyan',
-      borderWidth: 2,
-      borderRadius: 10,
-      marginHorizontal: 20,
-      marginTop: 20,
-      marginBottom: 20,
-      backgroundColor: 'rgba(0,0,0,0.5)',
+    flex: 1,
+    backgroundColor: '#f5f7fa',
   },
-  joinGameRow: {
-      flexDirection: 'row',
-      borderBottomColor: 'cyan',
-      borderBottomWidth: 2,
-      paddingBottom: 10,
-      marginBottom: 10,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 55,
+    paddingBottom: 16,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
   },
-  flexOne: {
-      flex: 1,
+  backBtn: {
+    width: 40,
   },
-  activeRoomsTitle: {
-      color: 'white',
-      textAlign: 'center',
-      marginLeft: 20,
-      marginVertical: 20,
-      fontWeight: '400',
-      fontSize: 20,
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#222',
   },
-  createNewButton: {
-      marginRight: 20,
+  createSection: {
+    paddingHorizontal: 20,
+    paddingVertical: 20,
   },
-  touchableText: {
-      marginVertical: 20,
-      fontWeight: '400',
-      textAlign: 'center',
-      fontSize: 20,
+  createButton: {
+    backgroundColor: '#27AE60',
+    borderRadius: 14,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  backeButton: {
-      marginTop: 50,
-      justifyContent: 'center',
-      alignSelf: 'center',
-      textAlign: 'center',
-      marginBottom: 30,
-      borderRadius: 5,
-      padding: 20,
-      backgroundColor: 'orange',
+  createButtonText: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: 'bold',
   },
-  roomButton: {
-      padding: 15,
-      marginVertical: 5,
-      backgroundColor: 'blue',
-      borderRadius: 5,
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#888',
+    paddingHorizontal: 20,
+    marginBottom: 12,
   },
-  roomText: {
-      color: 'white',
-      textAlign: 'center',
-      fontSize: 16,
+  roomCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  roomCardLeft: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#e8f5e9',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  roomCardBody: {
+    flex: 1,
+  },
+  roomCategory: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#222',
+  },
+  roomHost: {
+    fontSize: 13,
+    color: '#888',
+    marginTop: 2,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBottom: 60,
   },
   noRoomsText: {
-      color: 'white',
-      textAlign: 'center',
-      marginTop: 20,
-      fontSize: 16,
+    color: '#aaa',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginTop: 16,
+  },
+  noRoomsSubtext: {
+    color: '#ccc',
+    fontSize: 14,
+    marginTop: 6,
   },
 });
