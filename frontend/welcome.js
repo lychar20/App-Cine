@@ -60,9 +60,9 @@ export default function Welcome({ navigation }) {
             {/* Logo */}
             <View style={styles.logoContainer}>
                 <Text style={styles.logoJ}>J</Text>
-                <View style={styles.logoRight}>
+                <View style={styles.logoImWrapper}>
                     <Text style={styles.logoSup}>2</Text>
-                    <Text style={styles.logoIm}>im</Text>
+                    <Text style={styles.logoIm}>ım</Text>
                 </View>
             </View>
             <Text style={styles.logoTagline}>Quiz & Jeux</Text>
@@ -209,16 +209,17 @@ const styles = StyleSheet.create({
         color: '#4A7CC7',
         lineHeight: 70,
     },
-    logoRight: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
+    logoImWrapper: {
+        position: 'relative',
     },
     logoSup: {
-        fontSize: 20,
+        position: 'absolute',
+        top: 4,
+        left: 4,
+        fontSize: 15,
         fontWeight: 'bold',
         color: '#7BC87A',
-        marginTop: 4,
-        marginLeft: 1,
+        zIndex: 1,
     },
     logoIm: {
         fontSize: 64,

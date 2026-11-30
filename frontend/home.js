@@ -55,9 +55,9 @@ export default function Home({ navigation }) {
             {/* Logo J²im */}
             <View style={styles.logoContainer}>
                 <Text style={styles.logoJ}>J</Text>
-                <View style={styles.logoRight}>
+                <View style={styles.logoImWrapper}>
                     <Text style={styles.logoSup}>2</Text>
-                    <Text style={styles.logoIm}>im</Text>
+                    <Text style={styles.logoIm}>ım</Text>
                 </View>
             </View>
 
@@ -123,16 +123,17 @@ const styles = StyleSheet.create({
         color: '#4A7CC7',
         lineHeight: 86,
     },
-    logoRight: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
+    logoImWrapper: {
+        position: 'relative',
     },
     logoSup: {
-        fontSize: 22,
+        position: 'absolute',
+        top: 5,
+        left: 5,
+        fontSize: 18,
         fontWeight: 'bold',
         color: '#7BC87A',
-        marginTop: 4,
-        marginLeft: 1,
+        zIndex: 1,
     },
     logoIm: {
         fontSize: 80,
