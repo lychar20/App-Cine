@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Button, Modal, StyleSheet, Text, TextInput, View, Image, SafeAreaView, ScrollView } from 'react-native';
+import { Alert, Button, Modal, StyleSheet, Text, TextInput, View, SafeAreaView, ScrollView } from 'react-native';
 import { Entypo, MaterialCommunityIcons, Ionicons, AntDesign } from '@expo/vector-icons'
 import { TouchableOpacity } from "react-native-gesture-handler";
 //import DatePicker from "react-native-date-picker";
@@ -171,33 +171,13 @@ export default function SignUpScreen ({navigation, route}) {
 
         {/* <Button title='Appuyer ici pour commencer'   onPress=  {() => navigation.navigate('Question') } style={styles.buttondesign} /> */}
 
-        <View>
-          <Text style={styles.textCenter} >M'inscrire avec</Text>
+        <View style={styles.loginLink}>
+          <Text style={styles.loginLinkText}>Déjà un compte ?</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Home')}>
+            <Text style={styles.loginLinkAction}> Se connecter</Text>
+          </TouchableOpacity>
         </View>
 
-        <View style={styles.imageRow} >
-
-          <TouchableOpacity style={styles.imageButton} >
-          <Image source={require ("./icons/Facebook.png")} style={styles.logoSocialMedia} />
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.imageButton}>
-          <Image source={require ("./icons/Twitter.png")} style={styles.logoSocialMedia} />
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={styles.imageButton}>
-          <Image source={require ("./icons/Google.png")} style={styles.logoSocialMedia} />
-          </TouchableOpacity>
-          
-        </View>
-
-       {/*  <View style= {styles.newAccount} >
-          <Text style={{textAlign: 'center'}} > Nouveau ?</Text>
-          <TouchableOpacity>
-            <Text style={{color: '#0065ff', marginLeft: 5}} onPress=  {() => navigation.navigate('SignUpScreen') }  > Créer un compte </Text>
-          </TouchableOpacity>
-          
-        </View> */}
 
         </ScrollView>
       </SafeAreaView>
@@ -238,11 +218,25 @@ export default function SignUpScreen ({navigation, route}) {
     buttondesign: {
       marginRight: 15,
     },
+    loginLink: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      marginTop: 10,
+    },
+    loginLinkText: {
+      color: '#888',
+      fontSize: 15,
+    },
+    loginLinkAction: {
+      color: '#27AE60',
+      fontSize: 15,
+      fontWeight: 'bold',
+    },
     touchableButton: {
-      marginBottom: 30,
-      borderRadius: 5,
-      padding: 20,
-      backgroundColor: '#0065ff'
+      marginBottom: 20,
+      borderRadius: 12,
+      padding: 18,
+      backgroundColor: '#27AE60'
     },
     touchableText: {
       textAlign: 'center',

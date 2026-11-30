@@ -1,168 +1,356 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { TouchableOpacity } from "react-native-gesture-handler";
-import Entypo from 'react-native-vector-icons/Entypo'
-import { Axios } from 'axios';
-import axios from 'axios'
-import FontAwesomeIcon from 'react-native-vector-icons/FontAwesome5'
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
+import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
 import { API_URL } from './config.js';
 
-
-
-
 export default function Welcome({ navigation }) {
-    const [userData, setUserData] = useState('');
-    const [score, setCore] = useState(0);
-    const [latestScore, setLatestScore] = useState(0);
-
-    
-
-    async function getInfo() {
-        const token = await AsyncStorage.getItem('token');
-        //const score = await AsyncStorage.getItem('Score');
-
-        
-        if (score) {
-            const scoreParsed = JSON.parse(score);
-            const firstValue = scoreParsed.score; // Accéder directement à la valeur de score
-            console.log("TEST", firstValue); 
-            setCore(firstValue); // Mettre à jour l'état avec la valeur de score
-        }
-    
-       // console.log('Score est passé', score);
-        
-        console.log('TOKEN est passé', token);
-        console.log("Contenu" , {token: token});
-
-        if (!token) {console.error("Token est manquant !");            
-            return; 
-        }
-
-        axios
-      .post(`${API_URL}/api/auth/userdata/`, {token: token})
-      .then(res => {
-        console.log("ULTIME", res.data);
-        setUserData(res.data.data);
-        
-        
-      });
-
-      
-        }
-
-        
-
-        async function getLatestScore() {
-          const token = await AsyncStorage.getItem('token');
-          console.log("TOKEN2", token);
-      
-          if (!token) {
-              console.error("Token manquant !");
-              return;
-          }
-      
-          try {
-              // Modifiez ici pour envoyer le token en tant que paramètre de requête
-        const response = await axios.get(`${API_URL}/api/auth/get-latest-score`, {
-          headers: {
-              Authorization: `Bearer ${token}` // Ajoutez le token dans les en-têtes
-          }
-      });
-      
-              console.log("Dernier score :", response.data.score);
-              setLatestScore(response.data.score);
-              
-              return response.data.score; // Retournez le dernier score
-          } catch (error) {
-              console.error("Erreur lors de la récupération du dernier score :", error.response ? error.response.data : error.message);
-          }
-      }
-
-      
+    const [userData, setUserData] = useState(null);
+    const [latestScore, setLatestScore] = useState(null);
+    const [activeTab, setActiveTab] = useState('home');
 
     useEffect(() => {
         getInfo();
         getLatestScore();
-    }, []); 
+    }, []);
 
+    async function getInfo() {
+        const token = await AsyncStorage.getItem('token');
+        if (!token) return;
+        try {
+            const res = await axios.post(`${API_URL}/api/auth/userdata/`, { token });
+            setUserData(res.data.data);
+        } catch (error) {
+            console.error("Error fetching user data", error);
+        }
+    }
 
-      // Méthode pour se déconnecter
-  const handleLogout = async () => {
-    await AsyncStorage.removeItem('token'); // Supprimez le token d'AsyncStorage
-    navigation.navigate('Home'); // Redirigez vers la page d'accueil
-  };
+    async function getLatestScore() {
+        const token = await AsyncStorage.getItem('token');
+        if (!token) return;
+        try {
+            const response = await axios.get(`${API_URL}/api/auth/get-latest-score`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setLatestScore(response.data.score);
+        } catch {}
+    }
 
+    const handleLogout = async () => {
+        await AsyncStorage.removeItem('token');
+        navigation.navigate('Home');
+    };
 
+    const renderHome = () => (
+        <View style={styles.content}>
+            {/* Greeting */}
+            <View style={styles.greetingRow}>
+                <View>
+                    <Text style={styles.greetingText}>
+                        Bonjour {userData?.name?.split(' ')[0] || ''} ☀️
+                    </Text>
+                    <Text style={styles.greetingSubtitle}>Prêt à jouer ?</Text>
+                </View>
+                <TouchableOpacity onPress={handleLogout}>
+                    <FontAwesome5 name="sign-out-alt" size={22} color="#888" />
+                </TouchableOpacity>
+            </View>
 
-  return (
-    <View style={styles.container} >
+            {/* Logo */}
+            <View style={styles.logoContainer}>
+                <Text style={styles.logoJ}>J</Text>
+                <Text style={styles.logoSup}>2</Text>
+                <Text style={styles.logoIm}>im</Text>
+            </View>
+            <Text style={styles.logoTagline}>Quiz & Jeux</Text>
 
-    <FontAwesomeIcon name='user-circle' size={40} style={styles.logoUser} onPress={handleLogout}  />
-      <Text style={styles.messagePage} >Bienvenu: {userData.name} </Text>
+            {/* Dernier score */}
+            {latestScore !== null && (
+                <View style={styles.scoreCard}>
+                    <Text style={styles.scoreCardLabel}>Votre dernier score</Text>
+                    <Text style={styles.scoreCardValue}>{latestScore} pts</Text>
+                </View>
+            )}
 
-      <Text style={styles.messagePage}> Voila ton dernier score:  {latestScore}  </Text>
-       
-      
-      
+            {/* Bouton jouer */}
+            <TouchableOpacity
+                style={styles.playButton}
+                onPress={() => navigation.navigate('MultiplayerLobbyScreen')}
+            >
+                <Ionicons name="game-controller" size={24} color="#fff" style={{ marginRight: 10 }} />
+                <Text style={styles.playButtonText}>Lancer une partie</Text>
+            </TouchableOpacity>
+        </View>
+    );
 
-    {/* <TouchableOpacity style={styles.touchableButton} onPress=  {() => navigation.navigate('Question') }    >
-            <Text style={styles.touchableText} >Commencer une partie</Text>
-    </TouchableOpacity> */}
+    const renderScores = () => (
+        <View style={styles.content}>
+            <Text style={styles.pageTitle}>Scores</Text>
+            <TouchableOpacity
+                style={styles.playButton}
+                onPress={() => navigation.navigate('ScoreSheet')}
+            >
+                <Text style={styles.playButtonText}>Voir tous les scores</Text>
+            </TouchableOpacity>
+        </View>
+    );
 
-    <TouchableOpacity style={styles.touchableButton} onPress=  {() => navigation.navigate('MultiplayerLobbyScreen') }    >
-            <Text style={styles.touchableText} >Multi joueur Trivia</Text>
-    </TouchableOpacity>
+    const renderProfile = () => (
+        <View style={styles.content}>
+            <Text style={styles.pageTitle}>Mon profil</Text>
+            <View style={styles.profileCard}>
+                <View style={styles.profileAvatar}>
+                    <Text style={styles.profileAvatarText}>
+                        {userData?.name?.charAt(0)?.toUpperCase() || '?'}
+                    </Text>
+                </View>
+                <Text style={styles.profileName}>{userData?.name}</Text>
+                <Text style={styles.profileEmail}>{userData?.email}</Text>
+                {userData?.entity && userData.entity !== 'default' && (
+                    <View style={styles.entityBadge}>
+                        <Text style={styles.entityBadgeText}>{userData.entity}</Text>
+                    </View>
+                )}
+            </View>
 
-    <TouchableOpacity>
-      <Text style={styles.scoreSheet} onPress=  {() => navigation.navigate('ScoreSheet') }  > voir le tableau de tous les scores </Text>
-    </TouchableOpacity>
-      
-    </View>
-  )
-  
+            {latestScore !== null && (
+                <View style={styles.scoreCard}>
+                    <Text style={styles.scoreCardLabel}>Dernier score</Text>
+                    <Text style={styles.scoreCardValue}>{latestScore} pts</Text>
+                </View>
+            )}
+
+            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+                <FontAwesome5 name="sign-out-alt" size={18} color="#fff" style={{ marginRight: 10 }} />
+                <Text style={styles.logoutButtonText}>Se déconnecter</Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    return (
+        <View style={styles.container}>
+            {/* Contenu selon l'onglet */}
+            {activeTab === 'home' && renderHome()}
+            {activeTab === 'scores' && renderScores()}
+            {activeTab === 'profile' && renderProfile()}
+
+            {/* Bottom nav */}
+            <View style={styles.bottomNav}>
+                <TouchableOpacity style={styles.navItem} onPress={() => setActiveTab('home')}>
+                    <Ionicons
+                        name={activeTab === 'home' ? 'home' : 'home-outline'}
+                        size={26}
+                        color={activeTab === 'home' ? '#27AE60' : '#aaa'}
+                    />
+                    <Text style={[styles.navLabel, activeTab === 'home' && styles.navLabelActive]}>Accueil</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.navItem} onPress={() => setActiveTab('scores')}>
+                    <Ionicons
+                        name={activeTab === 'scores' ? 'trophy' : 'trophy-outline'}
+                        size={26}
+                        color={activeTab === 'scores' ? '#27AE60' : '#aaa'}
+                    />
+                    <Text style={[styles.navLabel, activeTab === 'scores' && styles.navLabelActive]}>Scores</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.navItem} onPress={() => setActiveTab('profile')}>
+                    <Ionicons
+                        name={activeTab === 'profile' ? 'person' : 'person-outline'}
+                        size={26}
+                        color={activeTab === 'profile' ? '#27AE60' : '#aaa'}
+                    />
+                    <Text style={[styles.navLabel, activeTab === 'profile' && styles.navLabelActive]}>Profil</Text>
+                </TouchableOpacity>
+            </View>
+        </View>
+    );
 }
-
-
 
 const styles = StyleSheet.create({
     container: {
-        
-        
-      },
-      logoUser:{
-        marginTop: 40,
-        marginLeft: 300
-
-      },
-      touchableButton: {
-        marginTop: 50,
-        justifyContent: 'center',
-        alignSelf: 'center',
-        textAlign: 'center',
+        flex: 1,
+        backgroundColor: '#f5f7fa',
+    },
+    content: {
+        flex: 1,
+        paddingHorizontal: 24,
+        paddingTop: 55,
+        paddingBottom: 10,
+    },
+    greetingRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: 30,
-        borderRadius: 5,
+    },
+    greetingText: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#222',
+    },
+    greetingSubtitle: {
+        fontSize: 14,
+        color: '#888',
+        marginTop: 2,
+    },
+    logoContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        justifyContent: 'center',
+        marginBottom: 4,
+    },
+    logoJ: {
+        fontSize: 64,
+        fontWeight: 'bold',
+        color: '#4A7CC7',
+        lineHeight: 72,
+    },
+    logoSup: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#7BC87A',
+        marginTop: 6,
+    },
+    logoIm: {
+        fontSize: 64,
+        fontWeight: 'bold',
+        color: '#7BC87A',
+        lineHeight: 72,
+    },
+    logoTagline: {
+        textAlign: 'center',
+        color: '#888',
+        fontSize: 14,
+        marginBottom: 30,
+    },
+    scoreCard: {
+        backgroundColor: '#fff',
+        borderRadius: 16,
         padding: 20,
-        backgroundColor: 'orange'
-      },
-      messagePage: {
-        justifyContent: 'center',
         alignItems: 'center',
-        textAlign: 'center',
-        marginTop: 50,
-        fontSize:26,
-        fontWeight: 'bold'
-      },
-      scoreSheet: {
-        marginTop: 40,
-        color: '#0065ff', 
-        justifyContent: 'center',
+        marginBottom: 24,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
+        elevation: 3,
+    },
+    scoreCardLabel: {
+        fontSize: 13,
+        color: '#888',
+        marginBottom: 6,
+    },
+    scoreCardValue: {
+        fontSize: 36,
+        fontWeight: 'bold',
+        color: '#27AE60',
+    },
+    playButton: {
+        backgroundColor: '#27AE60',
+        borderRadius: 14,
+        padding: 18,
+        flexDirection: 'row',
         alignItems: 'center',
-        textAlign: 'center',
-
-      }
-
-}) 
-
-
-
+        justifyContent: 'center',
+    },
+    playButtonText: {
+        color: '#fff',
+        fontSize: 17,
+        fontWeight: 'bold',
+    },
+    pageTitle: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#222',
+        marginBottom: 24,
+    },
+    profileCard: {
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        padding: 24,
+        alignItems: 'center',
+        marginBottom: 20,
+        shadowColor: '#000',
+        shadowOpacity: 0.06,
+        shadowRadius: 8,
+        elevation: 3,
+    },
+    profileAvatar: {
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+        backgroundColor: '#27AE60',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 12,
+    },
+    profileAvatarText: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        color: '#fff',
+    },
+    profileName: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        color: '#222',
+    },
+    profileEmail: {
+        fontSize: 14,
+        color: '#888',
+        marginTop: 4,
+    },
+    entityBadge: {
+        marginTop: 10,
+        backgroundColor: '#e8f5e9',
+        paddingHorizontal: 14,
+        paddingVertical: 4,
+        borderRadius: 20,
+    },
+    entityBadgeText: {
+        color: '#27AE60',
+        fontWeight: 'bold',
+        fontSize: 13,
+        textTransform: 'capitalize',
+    },
+    logoutButton: {
+        backgroundColor: '#e74c3c',
+        borderRadius: 14,
+        padding: 16,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 10,
+    },
+    logoutButtonText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    bottomNav: {
+        flexDirection: 'row',
+        backgroundColor: '#fff',
+        borderTopWidth: 1,
+        borderTopColor: '#eee',
+        paddingVertical: 10,
+        paddingBottom: 24,
+        shadowColor: '#000',
+        shadowOpacity: 0.08,
+        shadowRadius: 10,
+        elevation: 10,
+    },
+    navItem: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    navLabel: {
+        fontSize: 11,
+        color: '#aaa',
+        marginTop: 3,
+    },
+    navLabelActive: {
+        color: '#27AE60',
+        fontWeight: 'bold',
+    },
+});
