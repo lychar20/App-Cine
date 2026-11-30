@@ -1,6 +1,6 @@
 export default function Logo({ size = 80 }) {
   const supSize = Math.round(size * 0.20);
-  const supTop = Math.round(size * 0.22);
+  const supTop = Math.round(size * 0.17);
   const supLeft = Math.round(size * 0.06);
 
   const gradientStyle = {

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, TextInput, View, Alert } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Entypo, MaterialCommunityIcons } from '@expo/vector-icons';
 import { TouchableOpacity } from "react-native-gesture-handler";
 import Axios from "axios";
@@ -49,7 +50,7 @@ export default function Home({ navigation }) {
     };
 
     return (
-        <View style={styles.container}>
+        <LinearGradient colors={['#d4f0dc', '#b8e4c4', '#9cd4b0']} style={styles.container}>
             <StatusBar style="auto" />
 
             {/* Logo J²im */}
@@ -100,14 +101,13 @@ export default function Home({ navigation }) {
                     <Text style={styles.newAccountLink}> Créer un compte</Text>
                 </TouchableOpacity>
             </View>
-        </View>
+        </LinearGradient>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
         paddingHorizontal: 24,
         justifyContent: 'center',
     },
@@ -144,19 +144,20 @@ const styles = StyleSheet.create({
     subtitle: {
         textAlign: 'center',
         fontSize: 16,
-        color: '#888',
+        color: '#111',
+        fontWeight: '500',
         marginBottom: 40,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1.5,
-        borderColor: '#e0e0e0',
+        borderColor: 'rgba(255,255,255,0.7)',
         borderRadius: 12,
         paddingHorizontal: 14,
         paddingVertical: 12,
         marginBottom: 16,
-        backgroundColor: '#f9f9f9',
+        backgroundColor: 'rgba(255,255,255,0.75)',
     },
     input: {
         flex: 1,
@@ -189,7 +190,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     newAccountText: {
-        color: '#888',
+        color: '#111',
         fontSize: 15,
     },
     newAccountLink: {

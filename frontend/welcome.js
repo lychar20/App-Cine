@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import React, { useEffect, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from '@expo/vector-icons';
@@ -131,7 +132,7 @@ export default function Welcome({ navigation }) {
     );
 
     return (
-        <View style={styles.container}>
+        <LinearGradient colors={['#d4f0dc', '#b8e4c4', '#9cd4b0']} style={styles.container}>
             {/* Contenu selon l'onglet */}
             {activeTab === 'home' && renderHome()}
             {activeTab === 'scores' && renderScores()}
@@ -166,14 +167,13 @@ export default function Welcome({ navigation }) {
                     <Text style={[styles.navLabel, activeTab === 'profile' && styles.navLabelActive]}>Profil</Text>
                 </TouchableOpacity>
             </View>
-        </View>
+        </LinearGradient>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f5f7fa',
     },
     content: {
         flex: 1,
@@ -190,11 +190,11 @@ const styles = StyleSheet.create({
     greetingText: {
         fontSize: 24,
         fontWeight: 'bold',
-        color: '#222',
+        color: '#111',
     },
     greetingSubtitle: {
         fontSize: 14,
-        color: '#888',
+        color: '#111',
         marginTop: 2,
     },
     logoContainer: {
@@ -229,8 +229,9 @@ const styles = StyleSheet.create({
     },
     logoTagline: {
         textAlign: 'center',
-        color: '#888',
+        color: '#111',
         fontSize: 14,
+        fontWeight: '500',
         marginBottom: 30,
     },
     scoreCard: {
@@ -337,13 +338,13 @@ const styles = StyleSheet.create({
     },
     bottomNav: {
         flexDirection: 'row',
-        backgroundColor: '#fff',
+        backgroundColor: 'rgba(255,255,255,0.75)',
         borderTopWidth: 1,
-        borderTopColor: '#eee',
+        borderTopColor: 'rgba(255,255,255,0.5)',
         paddingVertical: 10,
         paddingBottom: 24,
         shadowColor: '#000',
-        shadowOpacity: 0.08,
+        shadowOpacity: 0.06,
         shadowRadius: 10,
         elevation: 10,
     },
