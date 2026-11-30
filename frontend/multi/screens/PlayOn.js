@@ -55,7 +55,11 @@ export default function PlayOn({ navigation }) {
         setFetchError(null);
         const allQuestions = questionsByCategory[categoryId] || questionsByCategory['cinema'];
         const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
-        setQuestions(shuffled.slice(0, 10));
+        const selected = shuffled.slice(0, 10).map(q => ({
+            ...q,
+            options: [...q.options].sort(() => Math.random() - 0.5),
+        }));
+        setQuestions(selected);
     }, [categoryId]);
 
 
@@ -535,8 +539,7 @@ if (fetchError && allQuestions.length === 0) {
 
 return (
     <View style={styles.container}>
-        <Text style={styles.title}>PlayOn</Text>
-
+    
 
    {/*      <ScrollView>
             {questions.map((question, index) => (
